@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Banco Pichincha{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Mi Panel de Control</h1>
+        <p>Gestiona tus cuentas y transacciones</p>
+    </div>
+    
+    <!-- Banner deUna -->
+    <div class="deuna-banner">
+        <div class="deuna-banner-content">
+            <div class="deuna-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="deuna-text">
+                <h2>deUna</h2>
+                <p>Transferencias instantáneas, recargas y pagos con QR</p>
+            </div>
+        </div>
+        <a href="{{ url_for('deuna_index') }}" class="btn btn-deuna">
+            Ir a deUna <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+    
+    <div class="cards-grid">
+        {% if cuentas %}
+            {% for cuenta in cuentas %}
+            <div class="account-card">
+                <div class="account-header">
+                    <div class="account-type">
+                        <i class="fas fa-{{ 'piggy-bank' if cuenta.tipo_cuenta == 'Ahorros' else 'wallet' }}"></i>
+                        <span>Cuenta de {{ cuenta.tipo_cuenta }}</span>
+                    </div>
+                    <span class="account-status status-{{ cuenta.estado.lower() }}">
+                        {{ cuenta.estado }}
+                    </span>
+                </div>
+                
+                <div class="account-number">
+                    <small>Número de Cuenta</small>
+                    <h3>{{ cuenta.numero_cuenta }}</h3>
+                </div>
+                
+                <div class="account-balance">
+                    <small>Saldo Disponible</small>
+                    <h2>${{ "%.2f"|format(cuenta.saldo) }}</h2>
+                </div>
+                
+                <div class="account-actions">
+                    <a href="{{ url_for('transferir') }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-paper-plane"></i> Transferir
+                    </a>
+                    <a href="{{ url_for('historial') }}" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-list"></i> Ver Movimientos
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No tienes cuentas registradas</h3>
+                <p>Crea tu primera cuenta para comenzar a realizar transferencias</p>
+                <a href="{{ url_for('crear_cuenta') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Crear Cuenta
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    {% if cuentas %}
+    <div class="quick-actions">
+        <h2><i class="fas fa-bolt"></i> Acciones Rápidas</h2>
+        <div class="actions-grid">
+            <a href="{{ url_for('deuna_index') }}" class="action-btn">
+                <i class="fas fa-bolt"></i>
+                <span>deUna - Pagos Rápidos</span>
+            </a>
+            <a href="{{ url_for('transferir') }}" class="action-btn">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Nueva Transferencia</span>
+            </a>
+            <a href="{{ url_for('historial') }}" class="action-btn">
+                <i class="fas fa-history"></i>
+                <span>Ver Historial</span>
+            </a>
+            <a href="{{ url_for('crear_cuenta') }}" class="action-btn">
+                <i class="fas fa-plus-circle"></i>
+                <span>Crear Cuenta</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.deuna-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    50% {
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+    }
+}
+
+.deuna-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.deuna-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.deuna-text h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+.deuna-text p {
+    margin: 0.25rem 0 0;
+    opacity: 0.9;
+}
+
+.btn-deuna {
+    background: white;
+    color: #667eea;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-deuna:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
+    .deuna-banner {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

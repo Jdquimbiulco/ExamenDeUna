@@ -1,0 +1,284 @@
+=== THUNDER CLIENT - COMANDOS PARA COPIAR ===
+
+URL BASE: http://localhost:5000/api
+
+======================================
+1. HEALTH CHECK
+======================================
+GET http://localhost:5000/api/health
+
+
+======================================
+2. LISTAR CLIENTES
+======================================
+GET http://localhost:5000/api/clientes
+
+
+======================================
+3. LISTAR CUENTAS DE UN CLIENTE
+======================================
+GET http://localhost:5000/api/cuentas?cliente_id=1
+
+
+======================================
+4. CONSULTAR SALDO
+======================================
+GET http://localhost:5000/api/saldo/2201234567890
+
+
+======================================
+5. LISTAR ALIAS DE UN CLIENTE
+======================================
+GET http://localhost:5000/api/deuna/alias?cliente_id=1
+
+
+======================================
+6. CREAR ALIAS PERSONALIZADO
+======================================
+POST http://localhost:5000/api/deuna/alias
+Content-Type: application/json
+
+{
+  "alias": "@mitienda",
+  "tipo_alias": "PERSONALIZADO",
+  "cuenta_id": 1,
+  "cliente_id": 1
+}
+
+
+======================================
+7. CREAR ALIAS CON CELULAR
+======================================
+POST http://localhost:5000/api/deuna/alias
+Content-Type: application/json
+
+{
+  "alias": "cel:0991234567",
+  "tipo_alias": "CELULAR",
+  "cuenta_id": 2,
+  "cliente_id": 1
+}
+
+
+======================================
+8. CREAR ALIAS CON EMAIL
+======================================
+POST http://localhost:5000/api/deuna/alias
+Content-Type: application/json
+
+{
+  "alias": "email:juan@test.com",
+  "tipo_alias": "EMAIL",
+  "cuenta_id": 1,
+  "cliente_id": 1
+}
+
+
+======================================
+9. BUSCAR ALIAS ESPECÍFICO
+======================================
+GET http://localhost:5000/api/deuna/alias/@maria.gonzalez
+
+
+======================================
+10. TRANSFERIR USANDO ALIAS
+======================================
+POST http://localhost:5000/api/deuna/transferir
+Content-Type: application/json
+
+{
+  "cuenta_origen": "2201234567890",
+  "alias_destino": "@maria.gonzalez",
+  "monto": 50.00,
+  "concepto": "Pago de producto",
+  "ip_origen": "127.0.0.1",
+  "dispositivo": "Thunder Client"
+}
+
+
+======================================
+11. TRANSFERIR CON SALDO INSUFICIENTE (ERROR)
+======================================
+POST http://localhost:5000/api/deuna/transferir
+Content-Type: application/json
+
+{
+  "cuenta_origen": "2201234567890",
+  "alias_destino": "@maria.gonzalez",
+  "monto": 2000.00,
+  "concepto": "Monto muy alto"
+}
+
+
+======================================
+12. TRANSFERIR A ALIAS NO EXISTENTE (ERROR)
+======================================
+POST http://localhost:5000/api/deuna/transferir
+Content-Type: application/json
+
+{
+  "cuenta_origen": "2201234567890",
+  "alias_destino": "@noexiste",
+  "monto": 50.00
+}
+
+
+======================================
+13. RECARGAR SALDO CON TARJETA DÉBITO
+======================================
+POST http://localhost:5000/api/deuna/recargar
+Content-Type: application/json
+
+{
+  "cuenta_id": 5,
+  "monto": 100.00,
+  "medio_pago": "Tarjeta débito",
+  "ip_origen": "127.0.0.1",
+  "auto_confirmar": true
+}
+
+
+======================================
+14. RECARGAR SALDO CON TARJETA CRÉDITO
+======================================
+POST http://localhost:5000/api/deuna/recargar
+Content-Type: application/json
+
+{
+  "cuenta_id": 6,
+  "monto": 250.00,
+  "medio_pago": "Tarjeta crédito",
+  "auto_confirmar": true
+}
+
+
+======================================
+15. LISTAR RECARGAS DE UNA CUENTA
+======================================
+GET http://localhost:5000/api/deuna/recargas?cuenta_id=5
+
+
+======================================
+16. GENERAR QR DE COBRO
+======================================
+POST http://localhost:5000/api/deuna/generar-qr
+Content-Type: application/json
+
+{
+  "cuenta_id": 3,
+  "monto": 75.00,
+  "concepto": "Venta producto - Auriculares",
+  "minutos_expiracion": 30
+}
+
+
+======================================
+17. PAGAR UN QR (USAR CÓDIGO DEL PASO ANTERIOR)
+======================================
+POST http://localhost:5000/api/deuna/pagar-qr
+Content-Type: application/json
+
+{
+  "codigo_qr": "PEGAR_CODIGO_AQUI",
+  "cuenta_pagador": "2209876543210",
+  "ip_origen": "127.0.0.1",
+  "dispositivo": "Thunder Client"
+}
+
+
+======================================
+18. GENERAR QR CON EXPIRACIÓN CORTA (1 MIN)
+======================================
+POST http://localhost:5000/api/deuna/generar-qr
+Content-Type: application/json
+
+{
+  "cuenta_id": 3,
+  "monto": 50.00,
+  "concepto": "Test expiración",
+  "minutos_expiracion": 1
+}
+
+
+======================================
+19. LISTAR COMISIONES
+======================================
+GET http://localhost:5000/api/deuna/comisiones
+
+
+======================================
+20. CREAR NUEVA REGLA DE COMISIÓN
+======================================
+POST http://localhost:5000/api/deuna/comisiones
+Content-Type: application/json
+
+{
+  "tipo_operacion": "TRANSFERENCIA_EXPRESS",
+  "monto_minimo": 0.00,
+  "monto_maximo": 1000.00,
+  "comision_fija": 0.50,
+  "comision_porcentaje": 0.15,
+  "estado": "ACTIVO"
+}
+
+
+======================================
+FLUJO COMPLETO E2E: COMPRA EN TIENDA
+======================================
+
+PASO 1: María genera QR
+POST http://localhost:5000/api/deuna/generar-qr
+Content-Type: application/json
+
+{
+  "cuenta_id": 3,
+  "monto": 85.00,
+  "concepto": "Compra auriculares Bluetooth",
+  "minutos_expiracion": 30
+}
+
+PASO 2: Copiar el "codigo_qr" del response
+
+PASO 3: Juan paga el QR
+POST http://localhost:5000/api/deuna/pagar-qr
+Content-Type: application/json
+
+{
+  "codigo_qr": "PEGAR_CODIGO_AQUI",
+  "cuenta_pagador": "2209876543210",
+  "ip_origen": "127.0.0.1",
+  "dispositivo": "Thunder Client"
+}
+
+PASO 4: Verificar saldos
+GET http://localhost:5000/api/saldo/2209876543210
+GET http://localhost:5000/api/saldo/2205555666677
+
+
+======================================
+DATOS DE PRUEBA
+======================================
+
+CUENTAS:
+- Juan Pérez:
+  * Ahorros: 2201234567890 (saldo: $1,500)
+  * Corriente: 2209876543210 (saldo: $3,000)
+
+- María González:
+  * Ahorros: 2205555666677 (saldo: $2,500)
+  * Corriente: 2208888999900 (saldo: $5,000)
+
+- Carlos Rodríguez:
+  * Ahorros: 2203333444455 (saldo: $1,000)
+  * Corriente: 2207777888899 (saldo: $4,500)
+
+ALIAS EXISTENTES:
+- @juan.perez (cuenta_id: 1)
+- cel:0987654321 (cuenta_id: 1)
+- @maria.gonzalez (cuenta_id: 3)
+- email:carlos.rodriguez@email.com (cuenta_id: 5)
+
+CLIENTES:
+- cliente_id: 1 (Juan Pérez, cédula: 1234567890)
+- cliente_id: 2 (María González, cédula: 0987654321)
+- cliente_id: 3 (Carlos Rodríguez, cédula: 1122334455)

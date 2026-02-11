@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Alias deUna{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-at"></i> Crear Alias deUna</h1>
+        <p>Crea un alias para recibir transferencias fácilmente</p>
+    </div>
+    
+    <div class="form-container-centered">
+        <form method="POST" class="modern-form">
+            <div class="form-card">
+                <h3><i class="fas fa-user-tag"></i> Información del Alias</h3>
+                
+                <div class="form-group">
+                    <label for="cuenta_id">Asociar a la cuenta</label>
+                    <select id="cuenta_id" name="cuenta_id" class="form-control" required>
+                        <option value="">Seleccione una cuenta...</option>
+                        {% for cuenta in cuentas %}
+                        <option value="{{ cuenta.id }}">
+                            {{ cuenta.numero_cuenta }} - {{ cuenta.tipo_cuenta }} (${{ "%.2f"|format(cuenta.saldo) }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tipo_alias">Tipo de Alias</label>
+                    <select id="tipo_alias" name="tipo_alias" class="form-control" required onchange="actualizarPlaceholder()">
+                        <option value="">Seleccione el tipo...</option>
+                        <option value="CELULAR">Número de Celular</option>
+                        <option value="EMAIL">Correo Electrónico</option>
+                        <option value="PERSONALIZADO">Alias Personalizado (@)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="alias">Alias</label>
+                    <input 
+                        type="text" 
+                        id="alias" 
+                        name="alias" 
+                        class="form-control" 
+                        placeholder="Ingrese su alias"
+                        required
+                    >
+                    <small class="form-hint" id="aliasHint">
+                        <i class="fas fa-info-circle"></i> 
+                        <span id="aliasHintText">Seleccione un tipo de alias</span>
+                    </small>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('deuna_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Crear Alias
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function actualizarPlaceholder() {
+    const tipo = document.getElementById('tipo_alias').value;
+    const aliasInput = document.getElementById('alias');
+    const hintText = document.getElementById('aliasHintText');
+    
+    switch(tipo) {
+        case 'CELULAR':
+            aliasInput.placeholder = 'cel:0987654321';
+            hintText.textContent = 'Formato: cel:0987654321';
+            break;
+        case 'EMAIL':
+            aliasInput.placeholder = 'email:tu@email.com';
+            hintText.textContent = 'Formato: email:tu@email.com';
+            break;
+        case 'PERSONALIZADO':
+            aliasInput.placeholder = '@tu.alias';
+            hintText.textContent = 'Formato: @tu.alias (sin espacios)';
+            break;
+        default:
+            aliasInput.placeholder = 'Ingrese su alias';
+            hintText.textContent = 'Seleccione un tipo de alias';
+    }
+}
+</script>
+
+<style>
+.form-container-centered {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 0.5rem;
+    color: #718096;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}

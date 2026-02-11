@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}deUna - Pagos al instante{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Paga, cobra y transfiere al instante</h1>
+            <p class="hero-subtitle">La forma más fácil de mover tu dinero</p>
+            <p class="hero-description">
+                Con deUna pagas y cobras en segundos usando solo un alias. 
+                Transferencias instantáneas, pagos con QR y mucho más.
+            </p>
+            <div class="hero-buttons">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </a>
+                <a href="{{ url_for('registro') }}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-user-plus"></i> Crear Cuenta
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <div class="container">
+        <h2 class="section-title">Todo lo que puedes hacer</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-at"></i>
+                </div>
+                <h3>Paga con alias</h3>
+                <p>Olvídate de números de cuenta largos. Usa @alias, celular o email para transferir.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h3>Cobra con QR</h3>
+                <p>Genera tu código QR personalizado y recibe pagos al instante desde cualquier banco.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3>Recarga fácil</h3>
+                <p>Agrega saldo con tarjeta, transferencia o efectivo en puntos autorizados.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Todo al instante</h3>
+                <p>Todas tus operaciones se procesan en tiempo real. Sin demoras, sin esperas.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

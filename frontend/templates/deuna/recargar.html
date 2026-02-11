@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Recargar Saldo{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-plus-circle"></i> Recargar Saldo</h1>
+        <p>Agrega dinero a tu cuenta deUna</p>
+    </div>
+    
+    <div class="form-container-centered">
+        <form method="POST" class="modern-form" id="recargaForm">
+            <div class="form-card">
+                <h3><i class="fas fa-wallet"></i> Cuenta a Recargar</h3>
+                
+                <div class="form-group">
+                    <label for="cuenta_id">Seleccione la cuenta</label>
+                    <select id="cuenta_id" name="cuenta_id" class="form-control" required>
+                        <option value="">Seleccione una cuenta...</option>
+                        {% for cuenta in cuentas %}
+                        <option value="{{ cuenta.id }}">
+                            {{ cuenta.numero_cuenta }} - {{ cuenta.tipo_cuenta }} (Saldo actual: ${{ "%.2f"|format(cuenta.saldo) }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <h3><i class="fas fa-dollar-sign"></i> Monto de la Recarga</h3>
+                
+                <div class="form-group">
+                    <label for="monto">Monto a Recargar</label>
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input 
+                            type="number" 
+                            id="monto" 
+                            name="monto" 
+                            class="form-control" 
+                            placeholder="0.00"
+                            step="0.01"
+                            min="5.00"
+                            max="500.00"
+                            required
+                            onchange="calcularComision()"
+                        >
+                    </div>
+                    <small class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Monto mínimo: $5.00 | Máximo: $500.00
+                    </small>
+                    <small id="comisionInfo" class="form-hint" style="display: none; margin-top: 0.5rem;">
+                        <i class="fas fa-tag"></i>
+                        Comisión (1%): <strong id="comisionMonto">$0.00</strong>
+                    </small>
+                </div>
+                
+                <div class="montos-rapidos">
+                    <button type="button" class="monto-btn" onclick="setMonto(20)">$20</button>
+                    <button type="button" class="monto-btn" onclick="setMonto(50)">$50</button>
+                    <button type="button" class="monto-btn" onclick="setMonto(100)">$100</button>
+                    <button type="button" class="monto-btn" onclick="setMonto(200)">$200</button>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <h3><i class="fas fa-credit-card"></i> Medio de Pago</h3>
+                
+                <div class="form-group">
+                    <label for="medio_pago">Seleccione el medio de pago</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="medio_pago" value="TARJETA" required checked>
+                            <span class="radio-label">
+                                <i class="fas fa-credit-card"></i>
+                                Tarjeta de Débito/Crédito
+                            </span>
+                        </label>
+                        
+                        <label class="radio-option">
+                            <input type="radio" name="medio_pago" value="TRANSFERENCIA" required>
+                            <span class="radio-label">
+                                <i class="fas fa-exchange-alt"></i>
+                                Transferencia Bancaria
+                            </span>
+                        </label>
+                        
+                        <label class="radio-option">
+                            <input type="radio" name="medio_pago" value="EFECTIVO" required>
+                            <span class="radio-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                Efectivo (Agentes autorizados)
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('deuna_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Confirmar Recarga
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calcularComision() {
+    const montoInput = document.getElementById('monto');
+    const comisionInfo = document.getElementById('comisionInfo');
+    const comisionMonto = document.getElementById('comisionMonto');
+    
+    const monto = parseFloat(montoInput.value) || 0;
+    
+    if (monto >= 5) {
+        const comision = monto * 0.01; // 1% de comisión
+        comisionMonto.textContent = '$' + comision.toFixed(2);
+        comisionInfo.style.display = 'block';
+    } else {
+        comisionInfo.style.display = 'none';
+    }
+}
+
+function setMonto(valor) {
+    document.getElementById('monto').value = valor;
+    calcularComision();
+}
+
+document.getElementById('recargaForm').addEventListener('submit', function(e) {
+    const monto = parseFloat(document.getElementById('monto').value);
+    const medio = document.querySelector('input[name="medio_pago"]:checked').value;
+    
+    if (!confirm(`¿Confirma la recarga de $${monto.toFixed(2)} mediante ${medio}?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+
+<style>
+.montos-rapidos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.monto-btn {
+    padding: 0.75rem;
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #2d3748;
+    transition: all 0.2s ease;
+}
+
+.monto-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.radio-option:has(input:checked) {
+    background: #ebf4ff;
+    border-color: #667eea;
+}
+
+.radio-option input[type="radio"] {
+    margin-right: 0.75rem;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

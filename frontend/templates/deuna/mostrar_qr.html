@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}QR de Cobro Generado{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-check-circle"></i> QR de Cobro Generado</h1>
+        <p>Comparte este QR para recibir el pago</p>
+    </div>
+    
+    <div class="qr-container">
+        <div class="qr-card">
+            <div class="qr-header">
+                <h2>Solicitud de Pago</h2>
+                <span class="badge badge-warning">PENDIENTE</span>
+            </div>
+            
+            <div class="qr-image-container">
+                <img src="data:image/png;base64,{{ cobro.qr_image }}" alt="QR de Cobro" class="qr-image">
+            </div>
+            
+            <div class="qr-details">
+                <div class="detail-row">
+                    <span class="label">Monto a Cobrar:</span>
+                    <span class="value amount">${{ "%.2f"|format(cobro.monto) }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="label">Concepto:</span>
+                    <span class="value">{{ cobro.concepto }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="label">Código QR:</span>
+                    <span class="value code">{{ cobro.codigo_qr }}</span>
+                </div>
+                
+                <div class="detail-row">
+                    <span class="label">Expira el:</span>
+                    <span class="value">{{ cobro.fecha_expiracion }}</span>
+                </div>
+            </div>
+            
+            <div class="qr-actions">
+                <button onclick="compartirQR()" class="btn btn-primary">
+                    <i class="fas fa-share-alt"></i> Compartir QR
+                </button>
+                <button onclick="descargarQR()" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Descargar
+                </button>
+                <button onclick="copiarCodigo()" class="btn btn-secondary">
+                    <i class="fas fa-copy"></i> Copiar Código
+                </button>
+            </div>
+            
+            <div class="qr-instructions">
+                <h4><i class="fas fa-info-circle"></i> Instrucciones</h4>
+                <ol>
+                    <li>Comparte este QR con la persona que va a pagar</li>
+                    <li>El pagador debe escanear el QR desde su app deUna</li>
+                    <li>Recibirás una notificación cuando se realice el pago</li>
+                </ol>
+            </div>
+            
+            <div class="qr-footer">
+                <a href="{{ url_for('deuna_index') }}" class="btn btn-link">
+                    <i class="fas fa-arrow-left"></i> Volver al inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function compartirQR() {
+    const codigo = '{{ cobro.codigo_qr }}';
+    const monto = '{{ "%.2f"|format(cobro.monto) }}';
+    const texto = `¡Paga con deUna!\nMonto: $${monto}\nCódigo QR: ${codigo}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Pago deUna',
+            text: texto
+        }).catch(err => console.log('Error al compartir:', err));
+    } else {
+        alert('Código QR: ' + codigo);
+    }
+}
+
+function descargarQR() {
+    const img = document.querySelector('.qr-image');
+    const link = document.createElement('a');
+    link.download = 'qr-deuna-{{ cobro.codigo_qr }}.png';
+    link.href = img.src;
+    link.click();
+}
+
+function copiarCodigo() {
+    const codigo = '{{ cobro.codigo_qr }}';
+    navigator.clipboard.writeText(codigo).then(() => {
+        alert('Código copiado al portapapeles');
+    });
+}
+</script>
+
+<style>
+.qr-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.qr-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 2rem;
+}
+
+.qr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.qr-image-container {
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+    background: #f7fafc;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.qr-image {
+    max-width: 300px;
+    height: auto;
+    border: 4px solid white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.qr-details {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row .label {
+    color: #718096;
+    font-weight: 500;
+}
+
+.detail-row .value {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.detail-row .value.amount {
+    font-size: 1.5rem;
+    color: #48bb78;
+}
+
+.detail-row .value.code {
+    font-family: monospace;
+    background: #edf2f7;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.qr-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.qr-instructions {
+    background: #ebf4ff;
+    border-left: 4px solid #4299e1;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+.qr-instructions h4 {
+    margin-bottom: 0.5rem;
+    color: #2c5282;
+}
+
+.qr-instructions ol {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.qr-instructions li {
+    margin: 0.5rem 0;
+    color: #2d3748;
+}
+
+.qr-footer {
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+}
+</style>
+{% endblock %}

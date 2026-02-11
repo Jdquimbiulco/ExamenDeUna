@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Transferir con deUna{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-bolt"></i> Transferir con deUna</h1>
+        <p>Envía dinero usando un alias deUna</p>
+    </div>
+    
+    <div class="transfer-container">
+        <form method="POST" class="transfer-form" id="transferFormDeuna">
+            <div class="form-card">
+                <h3><i class="fas fa-wallet"></i> Cuenta de Origen</h3>
+                
+                <div class="form-group">
+                    <label for="cuenta_origen">Seleccione su cuenta</label>
+                    <select id="cuenta_origen" name="cuenta_origen" class="form-control" required onchange="actualizarSaldo()">
+                        <option value="">Seleccione una cuenta...</option>
+                        {% for cuenta in cuentas %}
+                        <option value="{{ cuenta.numero_cuenta }}" data-saldo="{{ cuenta.saldo }}">
+                            {{ cuenta.numero_cuenta }} - {{ cuenta.tipo_cuenta }} (Saldo: ${{ "%.2f"|format(cuenta.saldo) }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="saldo-disponible" id="saldoDisponible" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Saldo disponible: <strong id="saldoActual">$0.00</strong></span>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <h3><i class="fas fa-at"></i> Destinatario deUna</h3>
+                
+                <div class="form-group">
+                    <label for="alias_destino">Alias deUna del destinatario</label>
+                    <input 
+                        type="text" 
+                        id="alias_destino" 
+                        name="alias_destino" 
+                        class="form-control" 
+                        placeholder="@usuario, cel:099... o email:..."
+                        required
+                    >
+                    <small class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Ejemplo: @juan.perez, cel:0987654321 o email:usuario@email.com
+                    </small>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <h3><i class="fas fa-dollar-sign"></i> Detalles de la Transferencia</h3>
+                
+                <div class="form-group">
+                    <label for="monto">Monto a Transferir</label>
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input 
+                            type="number" 
+                            id="monto" 
+                            name="monto" 
+                            class="form-control" 
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0.01"
+                            required
+                            onchange="calcularComision()"
+                        >
+                    </div>
+                    <small id="comisionInfo" class="form-hint" style="display: none;">
+                        <i class="fas fa-info-circle"></i>
+                        Comisión: <strong id="comisionMonto">$0.00</strong> | 
+                        Total a debitar: <strong id="totalMonto">$0.00</strong>
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="concepto">Concepto / Descripción</label>
+                    <textarea 
+                        id="concepto" 
+                        name="concepto" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Ingrese una descripción (opcional)"
+                        maxlength="200"
+                    ></textarea>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('deuna_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Transferir con deUna
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let saldoActual = 0;
+
+function actualizarSaldo() {
+    const select = document.getElementById('cuenta_origen');
+    const saldoDiv = document.getElementById('saldoDisponible');
+    const saldoSpan = document.getElementById('saldoActual');
+    
+    if (select.value) {
+        const option = select.options[select.selectedIndex];
+        saldoActual = parseFloat(option.dataset.saldo);
+        saldoSpan.textContent = '$' + saldoActual.toFixed(2);
+        saldoDiv.style.display = 'flex';
+    } else {
+        saldoDiv.style.display = 'none';
+        saldoActual = 0;
+    }
+    calcularComision();
+}
+
+function calcularComision() {
+    const montoInput = document.getElementById('monto');
+    const comisionInfo = document.getElementById('comisionInfo');
+    const comisionMonto = document.getElementById('comisionMonto');
+    const totalMonto = document.getElementById('totalMonto');
+    
+    const monto = parseFloat(montoInput.value) || 0;
+    
+    if (monto > 0) {
+        // Comisión: $0.25 fijo + 0.10% del monto
+        const comision = 0.25 + (monto * 0.001);
+        const total = monto + comision;
+        
+        comisionMonto.textContent = '$' + comision.toFixed(2);
+        totalMonto.textContent = '$' + total.toFixed(2);
+        comisionInfo.style.display = 'block';
+        
+        if (saldoActual > 0 && total > saldoActual) {
+            comisionInfo.style.color = '#e53e3e';
+        } else {
+            comisionInfo.style.color = '#718096';
+        }
+    } else {
+        comisionInfo.style.display = 'none';
+    }
+}
+
+document.getElementById('transferFormDeuna').addEventListener('submit', function(e) {
+    const monto = parseFloat(document.getElementById('monto').value);
+    const alias = document.getElementById('alias_destino').value;
+    
+    if (!confirm(`¿Confirma la transferencia de $${monto.toFixed(2)} a ${alias}?`)) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

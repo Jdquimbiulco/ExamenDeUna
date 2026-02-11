@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Pagar QR{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-camera"></i> Pagar un QR deUna</h1>
+        <p>Ingresa el código QR para realizar el pago</p>
+    </div>
+    
+    <div class="form-container-centered">
+        <form method="POST" class="modern-form" id="pagarQRForm">
+            <div class="form-card">
+                <h3><i class="fas fa-wallet"></i> Cuenta de Pago</h3>
+                
+                <div class="form-group">
+                    <label for="cuenta_origen">Seleccione su cuenta</label>
+                    <select id="cuenta_origen" name="cuenta_origen" class="form-control" required onchange="mostrarSaldo()">
+                        <option value="">Seleccione una cuenta...</option>
+                        {% for cuenta in cuentas %}
+                        <option value="{{ cuenta.numero_cuenta }}" data-saldo="{{ cuenta.saldo }}">
+                            {{ cuenta.numero_cuenta }} - {{ cuenta.tipo_cuenta }} (Saldo: ${{ "%.2f"|format(cuenta.saldo) }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="saldo-info" id="saldoInfo" style="display: none;">
+                    <i class="fas fa-wallet"></i>
+                    <span>Saldo disponible: <strong id="saldoMonto">$0.00</strong></span>
+                </div>
+            </div>
+            
+            <div class="form-card">
+                <h3><i class="fas fa-qrcode"></i> Código QR</h3>
+                
+                <div class="form-group">
+                    <label for="codigo_qr">Código del QR</label>
+                    <input 
+                        type="text" 
+                        id="codigo_qr" 
+                        name="codigo_qr" 
+                        class="form-control codigo-input" 
+                        placeholder="Ingrese el código del QR"
+                        maxlength="16"
+                        required
+                    >
+                    <small class="form-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Código de 16 caracteres (ej: ABC123XYZ456QWER)
+                    </small>
+                </div>
+                
+                <div class="scanner-option">
+                    <button type="button" class="btn btn-secondary btn-block" onclick="simularEscaneo()">
+                        <i class="fas fa-camera"></i> Escanear QR (Simulado)
+                    </button>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <strong>Pago Seguro</strong>
+                    <p>Verifica el código QR antes de confirmar el pago</p>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{{ url_for('deuna_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Pagar QR
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function mostrarSaldo() {
+    const select = document.getElementById('cuenta_origen');
+    const saldoInfo = document.getElementById('saldoInfo');
+    const saldoMonto = document.getElementById('saldoMonto');
+    
+    if (select.value) {
+        const option = select.options[select.selectedIndex];
+        const saldo = parseFloat(option.dataset.saldo);
+        saldoMonto.textContent = '$' + saldo.toFixed(2);
+        saldoInfo.style.display = 'flex';
+    } else {
+        saldoInfo.style.display = 'none';
+    }
+}
+
+function simularEscaneo() {
+    // Simulación de escaneo de QR
+    const codigosEjemplo = [
+        'ABC123XYZ456QWER',
+        'QR789DEF012GHIJK',
+        'SCAN456MNO789PQR'
+    ];
+    
+    const codigoAleatorio = codigosEjemplo[Math.floor(Math.random() * codigosEjemplo.length)];
+    document.getElementById('codigo_qr').value = codigoAleatorio;
+    
+    alert('QR Escaneado (Simulación):\n' + codigoAleatorio);
+}
+
+document.getElementById('pagarQRForm').addEventListener('submit', function(e) {
+    const codigo = document.getElementById('codigo_qr').value;
+    
+    if (!confirm(`¿Desea proceder con el pago del QR: ${codigo}?`)) {
+        e.preventDefault();
+    }
+});
+
+// Formatear código en mayúsculas
+document.getElementById('codigo_qr').addEventListener('input', function(e) {
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+});
+</script>
+
+<style>
+.codigo-input {
+    font-family: monospace;
+    font-size: 1.1rem;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+.scanner-option {
+    margin-top: 1rem;
+}
+
+.saldo-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    border-radius: 8px;
+    margin-top: 1rem;
+    color: #22543d;
+}
+
+.info-panel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #ebf4ff;
+    border-left: 4px solid #4299e1;
+    border-radius: 4px;
+    margin: 1rem 0;
+}
+
+.info-panel i {
+    font-size: 2rem;
+    color: #4299e1;
+}
+
+.info-panel p {
+    margin: 0;
+    color: #2c5282;
+}
+</style>
+{% endblock %}
